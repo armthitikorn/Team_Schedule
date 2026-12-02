@@ -42,7 +42,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Thai',
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 30px 30px}
 .card{border:2px solid #9db3dd;border-radius:16px;padding:8px;background:#f6f8fd;position:relative}
 .photo{height:270px;border-radius:10px;background:linear-gradient(135deg,#dbe9f6,#f4f8fc);overflow:hidden;position:relative;cursor:pointer}
-.photo img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab;transform-origin:center}
+.photo img{position:absolute;left:0;top:0;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab;transform-origin:center}
 .pc{position:absolute;left:8px;top:8px;z-index:4;display:flex;gap:8px;align-items:center;background:#0b2a5ccc;padding:5px 8px;border-radius:10px;color:#fff;font-size:12px}
 .pc .up{display:inline-block;border-radius:8px;background:#e4002b;color:#fff;font:inherit;font-weight:600;padding:4px 8px;cursor:pointer}
 .pc input{width:110px}
@@ -94,8 +94,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Thai',
 <script>
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var ICONS=["📝","📊","🧾","📞","🎓","💼"];
-var PH="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dbe9f6"/><circle cx="200" cy="110" r="52" fill="#9db3dd"/><path d="M80 300c0-80 50-120 120-120s120 40 120 120z" fill="#0b2a5c"/><text x="200" y="40" font-size="16" text-anchor="middle" fill="#0b2a5c" font-family="sans-serif">คลิกเพื่อเปลี่ยนรูป</text></svg>');
+var PH="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dbe9f6"/><circle cx="200" cy="110" r="52" fill="#9db3dd"/><path d="M80 300c0-80 50-120 120-120s120 40 120 120z" fill="#0b2a5c"/><text x="200" y="40" font-size="16" text-anchor="middle" fill="#0b2a5c" font-family="sans-serif">คลิกเพื่อเปลี่ยนรูป</text></svg>');
 var grid=document.getElementById("grid"),poster=document.getElementById("poster"),wrap=document.getElementById("wrap");
+function lay(img){
+  var p=img.parentNode,w=p.clientWidth,h=p.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;
+  if(!nw||!nh||!w)return;
+  var s=Math.min(w/nw,h/nh),iw=nw*s,ih=nh*s;
+  img.style.width=iw+"px";img.style.height=ih+"px";img.style.left=(w-iw)/2+"px";img.style.top=(h-ih)/2+"px";
+}
 function card(d){
   d=d||{};
   var c=document.createElement("div");c.className="card";
@@ -105,7 +111,7 @@ function card(d){
   '<div class="task"><div class="ic"></div><div class="tx" contenteditable></div></div>'+
   '';
   var img=c.querySelector("img"),f=c.querySelector("input[type=file]"),ic=c.querySelector(".ic");
-  img.src=d.img||PH;
+  img.onload=function(){lay(img)};img.src=d.img||PH;
   c.querySelector(".n").textContent=d.name||"ชื่อ (ชื่อเล่น)";
   c.querySelector(".p span").textContent=d.loc||"@SYM";
   c.querySelector(".tx").textContent=d.task||"หัวข้องานวันนี้";
